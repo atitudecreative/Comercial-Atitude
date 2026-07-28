@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Eventos — Igreja Batista Atitude</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy-950:#0a1626; --navy-900:#0e1e35; --navy-800:#152a49; --navy-700:#1d3a63; --navy-600:#2b4d80;
+  --gold-500:#d4af37; --gold-400:#e6c665; --gold-300:#f0d98c;
+  --bg:#faf8f3; --bg-alt:#ffffff; --ink:#191f2b; --ink-soft:#535c6c; --line:#e7e2d6;
+  --radius-lg:22px; --radius-md:14px; --radius-sm:10px;
+  --ff-head:'Poppins',sans-serif; --ff-body:'Inter',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;font-family:var(--ff-body);color:var(--ink);background:var(--bg);}
+h1,h2,h3{font-family:var(--ff-head);margin:0;}
+p{margin:0;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+
+/* topo */
+header{
+  background:linear-gradient(135deg,var(--navy-900),var(--navy-950));
+  color:#fff;padding:28px clamp(20px,4vw,48px);
+}
+header h1{font-size:1.4rem;}
+header p{color:rgba(255,255,255,0.65);margin-top:6px;font-size:0.92rem;line-height:1.6;max-width:760px;}
+.badge-tool{
+  display:inline-flex;align-items:center;gap:6px;background:rgba(212,175,55,0.15);border:1px solid rgba(212,175,55,0.4);
+  color:var(--gold-300);font-size:0.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:5px 12px;border-radius:100px;margin-bottom:10px;
+}
+
+.howto{
+  background:var(--bg-alt);border-bottom:1px solid var(--line);padding:18px clamp(20px,4vw,48px);
+  display:flex;gap:26px;flex-wrap:wrap;
+}
+.howto .step{display:flex;gap:10px;max-width:280px;}
+.howto .step .n{
+  flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--navy-900);color:var(--gold-300);
+  display:flex;align-items:center;justify-content:center;font-family:var(--ff-head);font-weight:700;font-size:0.82rem;
+}
+.howto .step p{font-size:0.84rem;color:var(--ink-soft);line-height:1.5;}
+.howto .step strong{color:var(--ink);display:block;font-size:0.88rem;margin-bottom:2px;}
+
+.toolbar{
+  position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);
+  padding:14px clamp(20px,4vw,48px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  box-shadow:0 6px 16px -12px rgba(10,22,38,0.2);
+}
+.toolbar .status{font-size:0.85rem;color:var(--ink-soft);margin-right:auto;}
+.toolbar .status strong{color:var(--ink);}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;font-family:var(--ff-head);font-weight:600;font-size:0.85rem;
+  padding:11px 20px;border-radius:100px;border:none;transition:all .2s ease;white-space:nowrap;
+}
+.btn svg{width:15px;height:15px;}
+.btn-primary{background:linear-gradient(135deg,var(--gold-500),var(--gold-300));color:var(--navy-950);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px rgba(212,175,55,0.6);}
+.btn-outline{background:#fff;border:1.5px solid var(--line);color:var(--navy-900);}
+.btn-outline:hover{border-color:var(--navy-800);}
+.btn-ghost{background:transparent;color:var(--ink-soft);}
+.btn-ghost:hover{color:var(--ink);}
+.btn-danger{background:#fff;border:1.5px solid #e2b4b4;color:#a33a3a;}
+.btn-danger:hover{background:#fdf2f2;}
+.btn-sm{padding:8px 14px;font-size:0.78rem;}
+input[type="file"]{display:none;}
+
+main{padding:26px clamp(20px,4vw,48px) 80px;max-width:1180px;margin:0 auto;}
+.events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:10px;}
+.ev-card{
+  background:var(--bg-alt);border:1px solid var(--line);border-radius:var(--radius-md);padding:18px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.ev-card .top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.ev-card h3{font-size:1rem;color:var(--navy-900);line-height:1.35;}
+.ev-card .cat-pill{
+  display:inline-block;font-size:0.68rem;font-weight:700;padding:4px 10px;border-radius:100px;
+  background:var(--navy-900);color:var(--gold-300);white-space:nowrap;
+}
+.ev-card p.desc{font-size:0.82rem;color:var(--ink-soft);line-height:1.55;flex:1;}
+.ev-card .meta-row{display:flex;justify-content:space-between;align-items:center;font-size:0.76rem;color:var(--ink-soft);}
+.ev-card .actions{display:flex;gap:8px;margin-top:4px;}
+.ev-card .cover-dot{width:8px;height:8px;border-radius:50%;background:var(--gold-500);display:inline-block;margin-right:5px;}
+
+.empty-state{
+  text-align:center;padding:70px 20px;color:var(--ink-soft);border:1.5px dashed var(--line);border-radius:var(--radius-lg);margin-top:16px;
+}
+.empty-state h3{color:var(--ink);margin-bottom:8px;}
+
+/* painel lateral de edição */
+.panel-overlay{
+  position:fixed;inset:0;background:rgba(8,14,26,0.55);z-index:200;opacity:0;pointer-events:none;transition:opacity .25s ease;
+}
+.panel-overlay.open{opacity:1;pointer-events:auto;}
+.panel{
+  position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);z-index:201;
+  box-shadow:-20px 0 50px rgba(0,0,0,0.25);transform:translateX(100%);transition:transform .3s cubic-bezier(.3,.6,.3,1);
+  display:flex;flex-direction:column;
+}
+.panel.open{transform:translateX(0);}
+.panel-head{
+  padding:22px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;
+  background:var(--bg-alt);
+}
+.panel-head h2{font-size:1.15rem;color:var(--navy-900);}
+.panel-close{width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);display:flex;align-items:center;justify-content:center;}
+.panel-close svg{width:16px;height:16px;color:var(--navy-900);}
+.panel-body{padding:22px 26px;overflow-y:auto;flex:1;}
+.panel-foot{padding:16px 26px;border-top:1px solid var(--line);background:var(--bg-alt);display:flex;gap:10px;justify-content:flex-end;}
+
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:0.8rem;font-weight:600;color:var(--navy-900);margin-bottom:6px;}
+.field .hint{font-size:0.74rem;color:var(--ink-soft);margin-top:5px;line-height:1.5;}
+.field input[type="text"],.field input[type="url"],.field select,.field textarea{
+  width:100%;padding:11px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--line);
+  background:#fff;font-size:0.9rem;color:var(--ink);outline:none;transition:border-color .2s ease;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold-500);}
+.field textarea{resize:vertical;min-height:80px;line-height:1.5;}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+.edition-box{
+  border:1.5px solid var(--line);border-radius:var(--radius-md);padding:16px;margin-bottom:14px;background:var(--bg-alt);
+}
+.edition-box .ed-top{display:flex;gap:10px;align-items:flex-end;margin-bottom:12px;}
+.edition-box .ed-top .field{flex:1;margin-bottom:0;}
+.link-row{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
+.link-row input{flex:1;padding:9px 12px;font-size:0.85rem;border-radius:8px;border:1.5px solid var(--line);}
+.link-row input.label-input{flex:0 0 110px;}
+.icon-btn{
+  width:32px;height:32px;flex-shrink:0;border-radius:8px;border:1.5px solid var(--line);background:#fff;
+  display:flex;align-items:center;justify-content:center;color:var(--ink-soft);
+}
+.icon-btn:hover{border-color:#e2b4b4;color:#a33a3a;}
+.icon-btn svg{width:14px;height:14px;}
+.add-link-btn, .add-edition-btn{
+  display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:600;color:var(--navy-800);
+  background:var(--bg);border:1.5px dashed var(--line);padding:8px 14px;border-radius:100px;width:100%;justify-content:center;
+}
+.add-link-btn:hover, .add-edition-btn:hover{border-color:var(--gold-500);color:var(--navy-950);}
+.remove-edition{margin-left:auto;}
+
+section.section-label{
+  font-family:var(--ff-head);font-weight:700;font-size:0.92rem;color:var(--navy-900);margin:24px 0 12px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);z-index:400;
+  background:var(--navy-950);color:#fff;padding:14px 24px;border-radius:100px;font-size:0.88rem;
+  box-shadow:0 20px 40px -14px rgba(0,0,0,0.4);opacity:0;pointer-events:none;transition:all .3s ease;
+  display:flex;align-items:center;gap:10px;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast svg{width:16px;height:16px;color:var(--gold-400);flex-shrink:0;}
+
+@media (max-width:640px){
+  .howto{flex-direction:column;gap:14px;}
+  .row-2{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="badge-tool">Painel interno · Igreja Batista Atitude</span>
+  <h1>Gerenciar Acervo de Eventos</h1>
+  <p>Adicione, edite ou remova eventos do site sem precisar mexer em código. Quando terminar, baixe o arquivo atualizado e envie para quem cuida do site substituir o arquivo <strong>eventos.js</strong> na mesma pasta.</p>
+</header>
+
+<div class="howto">
+  <div class="step"><span class="n">1</span><p><strong>Carregue os dados atuais</strong>Se este painel estiver na mesma pasta do site, ele carrega sozinho. Senão, clique em "Carregar eventos.js".</p></div>
+  <div class="step"><span class="n">2</span><p><strong>Edite à vontade</strong>Adicione eventos novos, edite os existentes, cole links do Flickr e a capa (Cloudinary).</p></div>
+  <div class="step"><span class="n">3</span><p><strong>Baixe e substitua</strong>Clique em "Baixar eventos.js" e envie o arquivo para substituir o antigo, na pasta do site.</p></div>
+</div>
+
+<div class="toolbar">
+  <span class="status" id="statusText">Nenhum dado carregado ainda.</span>
+  <label class="btn btn-outline btn-sm" for="fileInput">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    Carregar eventos.js
+  </label>
+  <input type="file" id="fileInput" accept=".js,text/javascript">
+  <button class="btn btn-outline btn-sm" id="newEventBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Novo evento
+  </button>
+  <button class="btn btn-primary btn-sm" id="exportBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Baixar eventos.js atualizado
+  </button>
+</div>
+
+<main>
+  <div id="listWrap">
+    <div class="events-grid" id="eventsGrid"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <h3>Nenhum evento ainda</h3>
+      <p>Clique em "Novo evento" acima ou carregue o arquivo eventos.js atual do site.</p>
+    </div>
+  </div>
+</main>
+
+<div class="panel-overlay" id="panelOverlay"></div>
+<div class="panel" id="panel">
+  <div class="panel-head">
+    <h2 id="panelTitle">Novo evento</h2>
+    <button class="panel-close" id="panelCloseBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="panel-body" id="panelBody">
+    <div class="field">
+      <label>Nome do evento</label>
+      <input type="text" id="f-name" placeholder="Ex: Semana do Poder">
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>Categoria</label>
+        <select id="f-category"></select>
+      </div>
+      <div class="field">
+        <label>Foto de capa (opcional)</label>
+        <input type="url" id="f-cover" placeholder="Link do Cloudinary">
+      </div>
+    </div>
+    <div class="field">
+      <label>Descrição</label>
+      <textarea id="f-desc" placeholder="Um parágrafo curto contando do que se trata o evento..."></textarea>
+    </div>
+
+    <div class="section-label">
+      <span>Fotos do slider (galeria que abre ao clicar no evento)</span>
+    </div>
+    <div style="font-size:0.78rem;color:var(--ink-soft);line-height:1.5;margin:-6px 0 12px;">Cole aqui os links das fotos (Cloudinary). Elas aparecem primeiro no carrossel, antes dos álbuns do Flickr.</div>
+    <div id="photosWrap"></div>
+    <button class="add-link-btn" id="addPhotoBtn" style="margin-bottom:20px;">+ Adicionar foto</button>
+
+    <div class="section-label">
+      <span>Edições (anos em que o evento aconteceu)</span>
+    </div>
+    <div id="editionsWrap"></div>
+    <button class="add-edition-btn" id="addEditionBtn">+ Adicionar edição / ano</button>
+  </div>
+  <div class="panel-foot">
+    <button class="btn btn-ghost btn-sm" id="cancelBtn">Cancelar</button>
+    <button class="btn btn-primary btn-sm" id="saveBtn">Salvar evento</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg">Salvo!</span>
+</div>
+
+<!-- Se este arquivo estiver na mesma pasta do site, os dados atuais carregam sozinhos.
+     Se não encontrar, não tem problema — use o botão "Carregar eventos.js". -->
+<script src="eventos.js" onerror="window.__eventosNotFound = true"></script>
+
+<script>
+const CATEGORIES = [
+  {key:'conferencias', label:'Conferências'},
+  {key:'musicais', label:'Musicais'},
+  {key:'kids-familia', label:'Kids & Família'},
+  {key:'acao-missoes', label:'Ação & Missões'},
+  {key:'cultos', label:'Cultos Especiais'},
+];
+const CAT_LABEL = Object.fromEntries(CATEGORIES.map(c=>[c.key,c.label]));
+
+let events = [];
+let editingIndex = null; // null = novo evento
+let formEditions = [];   // estado temporário das edições enquanto o painel está aberto
+let formPhotos = [];     // estado temporário das fotos do slider enquanto o painel está aberto
+
+const $ = sel => document.querySelector(sel);
+const grid = $('#eventsGrid');
+const emptyState = $('#emptyState');
+const statusText = $('#statusText');
+
+function slugify(str){
+  return str.toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'') || 'evento';
+}
+function uniqueId(base){
+  let id = base, n = 2;
+  while(events.some(e=>e.id===id)){ id = `${base}-${n}`; n++; }
+  return id;
+}
+function totalEditions(){
+  return events.reduce((sum,e)=>sum+e.editions.length,0);
+}
+function updateStatus(){
+  statusText.innerHTML = `<strong>${events.length}</strong> evento${events.length===1?'':'s'} · <strong>${totalEditions()}</strong> ediç${totalEditions()===1?'ão':'ões'} no total`;
+}
+function showToast(msg){
+  $('#toastMsg').textContent = msg;
+  const t = $('#toast');
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ============ CARREGAR DADOS ============ */
+function loadEventsArray(arr){
+  events = JSON.parse(JSON.stringify(arr)); // cópia independente
+  renderList();
+  updateStatus();
+}
+window.addEventListener('DOMContentLoaded', ()=>{
+  CATEGORIES.forEach(c=>{
+    const opt = document.createElement('option');
+    opt.value = c.key; opt.textContent = c.label;
+    $('#f-category').appendChild(opt);
+  });
+
+  if(typeof EVENTS !== 'undefined' && Array.isArray(EVENTS)){
+    loadEventsArray(EVENTS);
+    statusText.textContent = '';
+    updateStatus();
+    showToast('eventos.js carregado automaticamente ✓');
+  } else {
+    renderList();
+  }
+});
+
+$('#fileInput').addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const arr = new Function(reader.result + '\nreturn (typeof EVENTS!=="undefined") ? EVENTS : null;')();
+      if(!arr) throw new Error('Não encontrei "const EVENTS" nesse arquivo.');
+      loadEventsArray(arr);
+      showToast('Arquivo carregado com sucesso ✓');
+    }catch(err){
+      alert('Não consegui ler esse arquivo como eventos.js válido.\n\nDetalhe técnico: '+err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* ============ LISTA ============ */
+function renderList(){
+  grid.innerHTML = '';
+  emptyState.style.display = events.length ? 'none' : 'block';
+  events.forEach((ev,i)=>{
+    const card = document.createElement('div');
+    card.className = 'ev-card';
+    card.innerHTML = `
+      <div class="top-row">
+        <h3>${ev.name || '(sem nome)'}</h3>
+        <span class="cat-pill">${CAT_LABEL[ev.category] || ev.category}</span>
+      </div>
+      <p class="desc">${(ev.desc||'').slice(0,110)}${(ev.desc||'').length>110?'…':''}</p>
+      <div class="meta-row">
+        <span>${ev.cover ? '<span class="cover-dot"></span>com capa' : 'sem capa'}</span>
+        <span>${(ev.photos||[]).length} foto${(ev.photos||[]).length===1?'':'s'}</span>
+        <span>${ev.editions.length} ediç${ev.editions.length===1?'ão':'ões'}</span>
+      </div>
+      <div class="actions">
+        <button class="btn btn-outline btn-sm" data-edit="${i}" style="flex:1;">Editar</button>
+        <button class="btn btn-danger btn-sm" data-del="${i}">Excluir</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+  updateStatus();
+}
+grid.addEventListener('click', e=>{
+  const editBtn = e.target.closest('[data-edit]');
+  const delBtn = e.target.closest('[data-del]');
+  if(editBtn) openEditor(parseInt(editBtn.dataset.edit,10));
+  if(delBtn){
+    const i = parseInt(delBtn.dataset.del,10);
+    if(confirm(`Excluir o evento "${events[i].name}"? Essa ação não pode ser desfeita (a não ser que você não baixe o arquivo depois).`)){
+      events.splice(i,1);
+      renderList();
+      showToast('Evento excluído. Não esqueça de baixar o arquivo atualizado.');
+    }
+  }
+});
+
+/* ============ PAINEL DE EDIÇÃO ============ */
+const panel = $('#panel');
+const panelOverlay = $('#panelOverlay');
+
+function openEditor(index){
+  editingIndex = index;
+  const ev = index===null ? {name:'',category:'conferencias',desc:'',cover:'',photos:[],editions:[]} : events[index];
+  $('#panelTitle').textContent = index===null ? 'Novo evento' : 'Editar evento';
+  $('#f-name').value = ev.name || '';
+  $('#f-category').value = ev.category || 'conferencias';
+  $('#f-cover').value = ev.cover || '';
+  $('#f-desc').value = ev.desc || '';
+  formPhotos = JSON.parse(JSON.stringify(ev.photos || []));
+  renderPhotosForm();
+  formEditions = JSON.parse(JSON.stringify(ev.editions || []));
+  if(formEditions.length === 0) formEditions.push({year:'', period:'', links:[]});
+  renderEditionsForm();
+  panel.classList.add('open');
+  panelOverlay.classList.add('open');
+}
+function renderPhotosForm(){
+  const wrap = $('#photosWrap');
+  wrap.innerHTML = '';
+  formPhotos.forEach((url,pi)=>{
+    const row = document.createElement('div');
+    row.className = 'link-row';
+    row.innerHTML = `
+      <input type="url" data-photo-url="${pi}" value="${url||''}" placeholder="Cole o link da foto (Cloudinary)">
+      <button class="icon-btn" data-remove-photo="${pi}" title="Remover foto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>`;
+    wrap.appendChild(row);
+  });
+}
+$('#addPhotoBtn').addEventListener('click', ()=>{
+  formPhotos.push('');
+  renderPhotosForm();
+});
+$('#photosWrap').addEventListener('click', e=>{
+  const removePhoto = e.target.closest('[data-remove-photo]');
+  if(removePhoto){
+    formPhotos.splice(parseInt(removePhoto.dataset.removePhoto,10), 1);
+    renderPhotosForm();
+  }
+});
+$('#photosWrap').addEventListener('input', e=>{
+  if(e.target.dataset.photoUrl !== undefined){
+    formPhotos[+e.target.dataset.photoUrl] = e.target.value;
+  }
+});
+function closeEditor(){
+  panel.classList.remove('open');
+  panelOverlay.classList.remove('open');
+}
+$('#newEventBtn').addEventListener('click', ()=>openEditor(null));
+$('#panelCloseBtn').addEventListener('click', closeEditor);
+$('#cancelBtn').addEventListener('click', closeEditor);
+panelOverlay.addEventListener('click', closeEditor);
+
+function renderEditionsForm(){
+  const wrap = $('#editionsWrap');
+  wrap.innerHTML = '';
+  formEditions.forEach((ed,ei)=>{
+    const box = document.createElement('div');
+    box.className = 'edition-box';
+    box.innerHTML = `
+      <div class="ed-top">
+        <div class="field">
+          <label>Ano</label>
+          <input type="text" data-ed-year="${ei}" value="${ed.year||''}" placeholder="Ex: 2025">
+        </div>
+        <div class="field">
+          <label>Período / mês</label>
+          <input type="text" data-ed-period="${ei}" value="${ed.period||''}" placeholder="Ex: Março">
+        </div>
+        <button class="icon-btn remove-edition" data-remove-ed="${ei}" title="Remover esta edição">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </div>
+      <div class="links-wrap" data-links-wrap="${ei}"></div>
+      <button class="add-link-btn" data-add-link="${ei}">+ Adicionar álbum do Flickr</button>
+    `;
+    wrap.appendChild(box);
+    renderLinksForm(ei);
+  });
+}
+function renderLinksForm(ei){
+  const linksWrap = document.querySelector(`[data-links-wrap="${ei}"]`);
+  linksWrap.innerHTML = '';
+  formEditions[ei].links.forEach((l,li)=>{
+    const row = document.createElement('div');
+    row.className = 'link-row';
+    row.innerHTML = `
+      <input class="label-input" type="text" data-link-label="${ei}:${li}" value="${l.label||''}" placeholder="Ex: Dia 1">
+      <input type="url" data-link-url="${ei}:${li}" value="${l.url||''}" placeholder="Cole o link do álbum no Flickr">
+      <button class="icon-btn" data-remove-link="${ei}:${li}" title="Remover link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>`;
+    linksWrap.appendChild(row);
+  });
+}
+
+$('#addEditionBtn').addEventListener('click', ()=>{
+  formEditions.push({year:'', period:'', links:[]});
+  renderEditionsForm();
+});
+$('#editionsWrap').addEventListener('click', e=>{
+  const addLink = e.target.closest('[data-add-link]');
+  const removeEd = e.target.closest('[data-remove-ed]');
+  const removeLink = e.target.closest('[data-remove-link]');
+  if(addLink){
+    const ei = parseInt(addLink.dataset.addLink,10);
+    formEditions[ei].links.push({label:'', url:''});
+    renderLinksForm(ei);
+  }
+  if(removeEd){
+    const ei = parseInt(removeEd.dataset.removeEd,10);
+    formEditions.splice(ei,1);
+    renderEditionsForm();
+  }
+  if(removeLink){
+    const [ei,li] = removeLink.dataset.removeLink.split(':').map(Number);
+    formEditions[ei].links.splice(li,1);
+    renderLinksForm(ei);
+  }
+});
+$('#editionsWrap').addEventListener('input', e=>{
+  if(e.target.dataset.edYear !== undefined) formEditions[+e.target.dataset.edYear].year = e.target.value;
+  if(e.target.dataset.edPeriod !== undefined) formEditions[+e.target.dataset.edPeriod].period = e.target.value;
+  if(e.target.dataset.linkLabel !== undefined){
+    const [ei,li] = e.target.dataset.linkLabel.split(':').map(Number);
+    formEditions[ei].links[li].label = e.target.value;
+  }
+  if(e.target.dataset.linkUrl !== undefined){
+    const [ei,li] = e.target.dataset.linkUrl.split(':').map(Number);
+    formEditions[ei].links[li].url = e.target.value;
+  }
+});
+
+$('#saveBtn').addEventListener('click', ()=>{
+  const name = $('#f-name').value.trim();
+  if(!name){ alert('Dá um nome pro evento antes de salvar :)'); $('#f-name').focus(); return; }
+
+  const cleanEditions = formEditions
+    .filter(ed=>ed.year.trim() || ed.period.trim() || ed.links.length)
+    .map(ed=>({
+      year: ed.year.trim(),
+      period: ed.period.trim(),
+      links: ed.links.filter(l=>l.label.trim() && l.url.trim()).map(l=>({label:l.label.trim(), url:l.url.trim()}))
+    }));
+
+  const evData = {
+    id: editingIndex===null ? uniqueId(slugify(name)) : events[editingIndex].id,
+    name,
+    category: $('#f-category').value,
+    desc: $('#f-desc').value.trim(),
+    editions: cleanEditions,
+  };
+  const cover = $('#f-cover').value.trim();
+  if(cover) evData.cover = cover;
+
+  const cleanPhotos = formPhotos.map(u=>u.trim()).filter(Boolean);
+  if(cleanPhotos.length) evData.photos = cleanPhotos;
+
+  if(editingIndex===null){
+    events.push(evData);
+  } else {
+    events[editingIndex] = evData;
+  }
+  renderList();
+  closeEditor();
+  showToast('Evento salvo. Quando terminar tudo, clique em "Baixar eventos.js atualizado".');
+});
+
+/* ============ EXPORTAR eventos.js ============ */
+function jsStr(s){ return JSON.stringify(s || ''); }
+
+function serializeEvents(){
+  const lines = [];
+  lines.push('/* ============================================================');
+  lines.push('   DADOS DO ACERVO — Igreja Batista Atitude');
+  lines.push('   Este arquivo controla todos os eventos exibidos no site.');
+  lines.push('');
+  lines.push('   Gerado pelo painel de edição (editor-eventos.html) em ' + new Date().toLocaleString('pt-BR') + '.');
+  lines.push('   Não precisa editar isto manualmente — use o painel!');
+  lines.push('   ============================================================ */');
+  lines.push('const EVENTS = [');
+  events.forEach(ev=>{
+    lines.push('  {');
+    lines.push(`    id:${jsStr(ev.id)}, name:${jsStr(ev.name)}, category:${jsStr(ev.category)},`);
+    if(ev.cover) lines.push(`    cover:${jsStr(ev.cover)},`);
+    if(ev.photos && ev.photos.length){
+      const photosTxt = ev.photos.map(u=>jsStr(u)).join(', ');
+      lines.push(`    photos:[${photosTxt}],`);
+    }
+    lines.push(`    desc:${jsStr(ev.desc)},`);
+    lines.push('    editions:[');
+    ev.editions.forEach(ed=>{
+      const linksTxt = ed.links.map(l=>`{label:${jsStr(l.label)},url:${jsStr(l.url)}}`).join(', ');
+      lines.push(`      {year:${jsStr(ed.year)}, period:${jsStr(ed.period)}, links:[${linksTxt}]},`);
+    });
+    lines.push('    ]');
+    lines.push('  },');
+  });
+  lines.push('];');
+  lines.push('');
+  return lines.join('\n');
+}
+
+$('#exportBtn').addEventListener('click', ()=>{
+  if(events.length === 0){
+    alert('Ainda não há nenhum evento pra exportar.');
+    return;
+  }
+  const content = serializeEvents();
+  const blob = new Blob([content], {type:'text/javascript'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'eventos.js';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('eventos.js baixado ✓ — substitua o arquivo antigo na pasta do site.');
+});
+</script>
+</body>
+</html>
